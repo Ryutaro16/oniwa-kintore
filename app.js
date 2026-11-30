@@ -4,7 +4,7 @@
    ・お庭：運動を終えるたびにお水をあげて植物が育つ（枯れない）。やった日はカレンダーにお花のスタンプ
    データはこのiPhoneの中（localStorage）だけに保存する。外へは送らない */
 
-const VERSION = '1.5.0';
+const VERSION = '1.5.1';
 const KEY = 'kintore-garden-v1';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -81,7 +81,7 @@ function defaults() {
   const menus = PRESETS.map((p) => ({ id: uid(), ...p, exercises: [...p.exercises] }));
   return {
     v: 1, menus, cur: menus[0].id,
-    settings: { voice: true, tenSec: true, beep: true, count3: false, rate: 'normal', silentOk: true },
+    settings: { voice: true, tenSec: true, beep: true, count3: true, c3: 1, rate: 'normal', silentOk: true },
     log: [], // { d:'2026-10-25', t: 時刻, kind:'timer'|'manual', menu, sec }
     garden: { plant: 0, water: 0, coll: {}, blooms: 0, hist: [] }, // hist: 咲いた記録 { id, d }
   };
@@ -98,6 +98,8 @@ function load(first = false) {
       const d = JSON.parse(raw);
       if (first) keepBefore(d, raw);
       S = { ...base, ...d, settings: { ...base.settings, ...d.settings }, garden: { ...base.garden, ...d.garden } };
+      // v1.5.1：区切りの終わりの「さん・に・いち」を、いままでの人も一度だけオンにする（あとで切ってもそのまま）
+      if (d.settings?.c3 !== 1) { S.settings.count3 = S.settings.voice !== false; S.settings.c3 = 1; } // 声の案内を切っている人はそのまま
       if (!Array.isArray(S.menus) || !S.menus.length) S.menus = base.menus;
       migrate(d.garden || {});
       S.ver = VERSION;
@@ -132,6 +134,8 @@ function keepBroken(raw) {
 }
 // 引き継ぎ・復元：今の記録の控えを取ってから置きかえる。うまくいかなければ元に戻す
 function replaceData(d) {
+  // 前の版のデータに戻すときも、今の「声で数える」の設定は変えない
+  if (d && S && d.settings?.c3 !== 1) d = { ...d, settings: { ...d.settings, count3: S.settings.count3, c3: 1 } };
   const cur = localStorage.getItem(KEY);
   try { if (cur) localStorage.setItem(KEY_PREV, cur); } catch { toast('今の記録の控えが残せないため、中止しました'); return false; }
   try {
@@ -327,7 +331,10 @@ function cue(sec) {
   if (!seg) return;
   if (sec >= 1 && sec <= 3 && seg.dur > 4) {
     if (S.settings.beep) playTone('count');
-    if (S.settings.count3 && seg.dur >= 8) say(['', 'いち', 'に', 'さん'][sec], !!window.speechSynthesis?.speaking, true); // 短い区切りは案内の声を切らない
+    // ワークアウト・休憩・準備など、どの区切りの終わりでも数える。
+    // 短い区切り（8秒未満）で案内がまだ話し中なら、案内を切らずにその秒は音だけ
+    const speaking = !!window.speechSynthesis?.speaking;
+    if (S.settings.count3 && !(speaking && seg.dur < 8)) say(['', 'いち', 'に', 'さん'][sec], speaking, true);
   }
   if (sec === 10 && seg.k === 'work' && seg.dur >= 20 && S.settings.tenSec) say('あと10秒');
 }
@@ -980,7 +987,7 @@ function settingsHTML() {
       ${tg('voice', '声の案内', '「スクワット、スタート」「休憩。つぎは〜」')}
       ${tg('tenSec', '「あと10秒」の声', 'ワークアウトのとき')}
       ${tg('beep', 'のこり3秒の音', 'ピッ・ピッ・ピッ')}
-      ${tg('count3', 'のこり3秒を声で数える', '「さん・に・いち」')}
+      ${tg('count3', 'のこり3秒を声で数える', 'ワークアウトと休憩が終わるたびに「さん・に・いち」')}
       ${tg('silentOk', 'マナーモードでも音を出す', 'iPhoneの消音スイッチがオンでも鳴らします')}
       <div class="row"><span class="r-main"><b>声の速さ</b></span>
         <div class="seg">${[['slow', 'ゆっくり'], ['normal', 'ふつう'], ['fast', 'はやめ']].map(([v, l]) => `<button type="button" data-act="rate" data-v="${v}" class="${st.rate === v ? 'on' : ''}">${l}</button>`).join('')}</div>
@@ -1417,8 +1424,9 @@ const ACT = {
   rate: (b) => { S.settings.rate = b.dataset.v; save(); keepScroll(render); unlockAudio(); say('この速さで案内します', true); },
   testSound() {
     unlockAudio();
-    const gap = () => new Promise((r) => setTimeout(r, 450));
-    playTone('count').then(gap).then(() => playTone('count')).then(gap).then(() => playTone('count')).then(gap)
+    const gap = () => new Promise((r) => setTimeout(r, S.settings.count3 ? 750 : 450)); // 声で数えるときは、声が切れない間をあける
+    const n = (w) => () => { const p = playTone('count'); if (S.settings.count3) say(w, true, true); return p; };
+    n('さん')().then(gap).then(n('に')).then(gap).then(n('いち')).then(gap)
       .then(() => playTone('chime')).then(() => say('スクワット、スタート', true));
   },
   backup() { saveFile(JSON.stringify(dataOut(), null, 1), `毎日トレーニング_バックアップ_${dayKey()}.json`); },
