@@ -342,6 +342,7 @@ dialog.cel { overflow: hidden; text-align: center; background: linear-gradient(1
 .zk-img { width: 170px; margin: 0 auto; }
 .zk-img svg { width: 100%; display: block; }
 .zk-word { text-align: center; font-size: 17px; font-weight: 800; color: var(--rose-d); margin: 2px 0 12px; }
+.zk-kuni { text-align: center; font-size: 14px; font-weight: 700; color: var(--sage-d); margin: 2px 0 4px; }
 .zk-tbl { width: 100%; border-collapse: collapse; font-size: 15px; }
 .zk-tbl th { text-align: left; color: var(--ink2); font-weight: 700; padding: 8px 4px; border-top: 1px solid var(--line); width: 9em; }
 .zk-tbl td { padding: 8px 4px; border-top: 1px solid var(--line); font-weight: 700; }
@@ -399,4 +400,5 @@ dialog.cel .petals { z-index: 4; }
 @keyframes last3 { 0% { transform: scale(1.07); } 60%, 100% { transform: scale(1); } }
 .coll-sub { font-size: 16px; font-weight: 800; margin: 18px 4px 10px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .coll-sub small { font-size: 12px; font-weight: 700; color: var(--sage-d); }
+.coll-note { font-size: 12.5px; color: var(--ink2); margin: -4px 4px 10px; }
 .p-bonus { margin: 8px 0 0; font-size: 14px; font-weight: 700; color: var(--sage-d); text-align: center; }
