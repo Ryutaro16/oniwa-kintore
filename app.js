@@ -4,7 +4,7 @@
    ・お庭：運動を終えるたびにお水をあげて植物が育つ（枯れない）。やった日はカレンダーにお花のスタンプ
    データはこのiPhoneの中（localStorage）だけに保存する。外へは送らない */
 
-const VERSION = '1.6.0';
+const VERSION = '1.7.0';
 const KEY = 'kintore-garden-v1';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -66,6 +66,16 @@ const PLANTS = [
   { id: 'rafflesia', name: 'ラフレシア', type: 'rafflesia', color: '#B5473A', bud: '#8E3B32', word: '夢うつつ', kokka: true, kuni: [['🇮🇩', 'インドネシア']] },
   { id: 'vanda', name: 'バンダ・ミス・ジョアキム', type: 'vanda', color: '#E2B6DE', bud: '#D7A3D2', word: '優雅', kokka: true, kuni: [['🇸🇬', 'シンガポール']] },
   { id: 'bluelily', name: '青いスイレン', type: 'suiren', color: '#6E8FD6', word: '清純な心', kokka: true, kuni: [['🇱🇰', 'スリランカ']] },
+  // 第2弾：ヨーロッパ
+  { id: 'azami', name: 'アザミ', type: 'azami', color: '#B57BC9', bud: '#7FA36A', word: '独立', kokka: true, kuni: [['🏴󠁧󠁢󠁳󠁣󠁴󠁿', 'スコットランド']] },
+  { id: 'daffodil', name: 'ラッパズイセン', type: 'daffodil', color: '#F7E27E', word: '尊敬', kokka: true, kuni: [['🏴󠁧󠁢󠁷󠁬󠁳󠁿', 'ウェールズ']] },
+  { id: 'shamrock', name: 'シャムロック', type: 'shamrock', color: '#6FA36A', bud: '#8DB77F', word: '約束', kokka: true, kuni: [['🇮🇪', 'アイルランド']], verb: '三つ葉を広げました' },
+  { id: 'iris', name: 'アイリス', type: 'iris', color: '#6E5FC2', word: 'よい便り・希望', kokka: true, kuni: [['🇫🇷', 'フランス']] },
+  { id: 'cornflower', name: 'ヤグルマギク', type: 'cornflower', color: '#4F7FD6', word: '幸福', kokka: true, kuni: [['🇩🇪', 'ドイツ'], ['🇪🇪', 'エストニア']] },
+  { id: 'carnation', name: 'カーネーション', type: 'carnation', color: '#EC7C95', word: '無垢で深い愛', kokka: true, kuni: [['🇪🇸', 'スペイン']] },
+  { id: 'yuri', name: 'ユリ', type: 'yuri', color: '#FFFDF8', bud: '#EEF0DA', word: '純粋・威厳', kokka: true, kuni: [['🇮🇹', 'イタリア']] },
+  { id: 'edelweiss', name: 'エーデルワイス', type: 'edelweiss', color: '#F4F1E8', bud: '#DCE2D2', word: '大切な思い出', kokka: true, kuni: [['🇨🇭', 'スイス']] },
+  { id: 'suzuran', name: 'スズラン', type: 'suzuran', color: '#FFFFFF', bud: '#E9EFE0', word: '再び幸せが訪れる', kokka: true, kuni: [['🇫🇮', 'フィンランド']] },
 ];
 const OLD_PLANTS = 9; // v1.3 までの花の数
 const OLD_NEED = [4, 5, 6, 7, 8, 9, 10, 12, 14]; // v1.3 までの咲くまでの回数（育てている途中の花を移すときに使う）
@@ -188,8 +198,13 @@ function migrate(old) {
   const newShape = (old.nv || 1) >= 2;
   const touched = newShape && Array.isArray(old.stamp) && (old.stamp[0] !== old.plant || old.stamp[1] !== old.water);
   const moved = touched && old.stamp[0] !== old.plant; // 前の版が次の花へ進んだ
-  // v1.6：前の版は知らない花（国花）を番号の花に置きかえて pid を書きかえるが、kp は残す。番号とお水が同じなら、本当の花は kp
-  if (Array.isArray(old.kp) && old.kp[1] === old.plant && old.kp[2] === old.water && PLANTS.some((p) => p.id === old.kp[0])) g.pid = old.kp[0];
+  // 前の版は知らない花（国花）を番号の花に置きかえて pid を書きかえるが、知らない項目（kq）は残す。番号とお水が同じなら、本当の花は kq（v1.7〜）か kp（v1.6）
+  // この版も知らない花（あとの版で足した花）なら、育て始めるまで kq をそのまま残す（g.keep）
+  delete g.keep;
+  // kq には咲いた数（blooms）も入れる。前の版が花を咲かせて進めたあとに、番号とお水が偶然そろっても取り違えない
+  const real = [old.kq, old.kp].find((k, i) => Array.isArray(k) && k[1] === old.plant && k[2] === old.water && (i || k[3] === old.blooms));
+  if (real && PLANTS.some((p) => p.id === real[0])) g.pid = real[0];
+  else if (real && typeof real[0] === 'string') g.keep = real;
   const pi = newShape && !moved ? PLANTS.findIndex((p) => p.id === g.pid) : -1;
   if (pi >= 0) g.plant = pi;
   if (!PLANTS[g.plant]) g.plant = 0;
@@ -217,7 +232,11 @@ function dataOut() {
   const plant = Math.min(g.plant, OLD_PLANTS - 1);
   // water は前の版の回数に合わせた数（咲いた花は、どの版でも咲いたと分かる数）、本当の数は w5
   const water = g.water >= NEED ? OLD_NEED[plant] : Math.min(g.water, v14Need(g.plant) - 1);
-  return { ...S, garden: { ...g, pid: PLANTS[g.plant].id, plant, water, w5: g.water, stamp: [plant, water], kp: [PLANTS[g.plant].id, plant, water] } };
+  const own = [PLANTS[g.plant].id, plant, water];
+  // 知らない花（あとの版の花）は、さわっていなければ残す（番号・お水・咲いた数がそのまま）
+  const kq = g.keep && g.keep[1] === plant && g.keep[2] === water && g.keep[3] === g.blooms ? g.keep : [...own, g.blooms];
+  const { keep, ...rest } = g;
+  return { ...S, garden: { ...rest, pid: PLANTS[g.plant].id, plant, water, w5: g.water, stamp: [plant, water], kp: own, kq } };
 }
 function save() {
   if (saveBlocked) { toast('記録を読めなかったため、上書きを止めています'); return; }
@@ -560,7 +579,66 @@ function bloomHead(p, cx, cy) {
     s += `<path d="M${cx} ${cy} m-4 0 a4 4 0 1 1 8 0 a8 8 0 1 1 -16 0 a12 12 0 1 1 24 0 a16 16 0 1 1 -32 0" stroke="#A93D55" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
     return s;
   }
-  /* 世界の国花（v1.6） */
+  /* 世界の国花（v1.6 アジア・v1.7 ヨーロッパ） */
+  if (p.type === 'azami') {
+    let s = '';
+    for (let i = -7; i <= 7; i++) s += petal(cx, cy + 2, 30 - Math.abs(i) * 0.8, 3, i * 8.5, i % 2 ? p.color : '#9B5FB0');
+    s += `<ellipse cx="${cx}" cy="${cy + 12}" rx="14" ry="12" fill="#7FA36A"/>`;
+    [[-7, 8], [0, 6], [7, 8], [-4, 14], [4, 14], [0, 19]].forEach(([x, y]) => { s += `<path d="M${cx + x - 3} ${cy + y} l3 3 l3 -3" stroke="#5F8465" stroke-width="1.4" fill="none" stroke-linecap="round"/>`; });
+    return s;
+  }
+  if (p.type === 'daffodil') {
+    let s = '';
+    for (let i = 0; i < 6; i++) s += petal(cx, cy, 34, 14, i * 60, p.color);
+    return `${s}<circle cx="${cx}" cy="${cy}" r="14" fill="#F2B53A" stroke="#E39A2B" stroke-width="2.5"/><circle cx="${cx}" cy="${cy}" r="7.5" fill="#E39A2B"/><circle cx="${cx}" cy="${cy}" r="2.4" fill="#F7E27E"/>`;
+  }
+  if (p.type === 'iris') {
+    let s = '';
+    [-28, 0, 28].forEach((r) => { s += petal(cx, cy + 4, 32, 10, r, '#9C8BD6'); });
+    [130, 180, 230].forEach((r) => {
+      s += petal(cx, cy, 30, 12, r, p.color);
+      s += petal(cx, cy, 16, 2.5, r, '#F3C64F');
+    });
+    return `${s}<circle cx="${cx}" cy="${cy}" r="4" fill="#5546A8"/>`;
+  }
+  if (p.type === 'cornflower') {
+    let s = '';
+    for (let i = 0; i < 11; i++) {
+      const a = i * 360 / 11;
+      s += petal(cx, cy, 26, 7.5, a, p.color);
+      const t = (a - 90) * Math.PI / 180;
+      [-4, 0, 4].forEach((d) => { s += `<circle cx="${(cx + Math.cos(t) * 25 + Math.cos(t + Math.PI / 2) * d).toFixed(1)}" cy="${(cy + Math.sin(t) * 25 + Math.sin(t + Math.PI / 2) * d).toFixed(1)}" r="2.6" fill="#6F98E2"/>`; });
+    }
+    return `${s}<circle cx="${cx}" cy="${cy}" r="8" fill="#2E3F8C"/><circle cx="${cx}" cy="${cy}" r="3.5" fill="#5466B5"/>`;
+  }
+  if (p.type === 'carnation') {
+    const frill = (r, n, c) => {
+      let d = '';
+      for (let i = 0; i < n * 2; i++) {
+        const t = i * Math.PI / n, rr = i % 2 ? r * 0.84 : r;
+        d += `${i ? 'L' : 'M'}${(cx + Math.cos(t) * rr).toFixed(1)} ${(cy + Math.sin(t) * rr * 0.92).toFixed(1)}`;
+      }
+      return `<path d="${d}Z" fill="${c}"/>`;
+    };
+    return `<path d="M${cx - 7} ${cy + 14} L${cx - 5} ${cy + 32} L${cx + 5} ${cy + 32} L${cx + 7} ${cy + 14}Z" fill="#7E9E82"/>`
+      + frill(28, 18, '#D9567A') + frill(22, 16, p.color) + frill(15, 13, '#F29AAF') + frill(8, 10, '#F7BFCB');
+  }
+  if (p.type === 'yuri') {
+    let s = '';
+    for (let i = 0; i < 6; i++) s += petal(cx, cy, 36, 11, i * 60 + 30, p.color).replace('/>', ' stroke="#DDD6C4" stroke-width="1.2"/>') + petal(cx, cy, 20, 2, i * 60 + 30, '#F3D9A0');
+    for (let i = 0; i < 6; i++) {
+      const t = (i * 60) * Math.PI / 180;
+      const x = cx + Math.cos(t) * 18, y = cy + Math.sin(t) * 18;
+      s += `<path d="M${cx} ${cy} L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#C9B98A" stroke-width="1.3"/><ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="3.2" ry="1.8" transform="rotate(${i * 60} ${x.toFixed(1)} ${y.toFixed(1)})" fill="#C9672E"/>`;
+    }
+    return `${s}<circle cx="${cx}" cy="${cy}" r="3" fill="#B9C77A"/>`;
+  }
+  if (p.type === 'edelweiss') {
+    let s = '';
+    for (let i = 0; i < 10; i++) s += petal(cx, cy, i % 2 ? 27 : 33, 10, i * 36, p.color).replace('/>', ' stroke="#D3CEBD" stroke-width="1"/>');
+    [[0, 0], [-6, -4], [6, -4], [-5, 6], [5, 6]].forEach(([x, y]) => { s += `<circle cx="${cx + x * 1.2}" cy="${cy + y * 1.2}" r="5.4" fill="#E8DFA8" stroke="#D6CB8C" stroke-width=".8"/>`; });
+    return s;
+  }
   if (p.type === 'kiku') {
     let s = '';
     [[31, 22, '#E2A934'], [25, 18, p.color], [17, 14, '#F7DC7E']].forEach(([len, n, c], k) => {
@@ -732,7 +810,28 @@ function plantBody(p, stage) {
     });
     return s;
   }
-  /* 世界の国花（v1.6） */
+  /* 世界の国花（v1.6 アジア・v1.7 ヨーロッパ） */
+  if (p.type === 'shamrock') {
+    const HEART = 'M0 0 C-5 -5 -15 -6 -13 -15 C-11 -22 -2 -20 0 -13 C2 -20 11 -22 13 -15 C15 -6 5 -5 0 0Z';
+    let s = '';
+    [[100, 68], [70, 98], [130, 94], [86, 128], [116, 124]].forEach(([x, y], k) => {
+      s += `<path d="M100 172 Q${(100 + x) / 2 + (x < 100 ? 6 : -6)} ${(172 + y) / 2} ${x} ${y}" stroke="#7E9E82" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+      const sc = k ? 1.05 : 1.25;
+      [0, 120, 240].forEach((r) => { s += `<g transform="translate(${x} ${y}) rotate(${r}) scale(${sc})"><path d="${HEART}" fill="${k % 2 ? '#7DB078' : p.color}"/><path d="M-5 -11 L0 -7 L5 -11" stroke="#CFE3C8" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>`; });
+    });
+    [[84, 146], [114, 150]].forEach(([x, y]) => { s += miniFlower(x, y, 3.2, '#FFFDF8', '#F1DD9A'); });
+    return s;
+  }
+  if (p.type === 'suzuran') {
+    let s = '<path d="M98 172 Q62 140 70 80 Q90 112 100 172Z" fill="#7E9E82"/><path d="M102 172 Q122 140 110 100 Q100 130 100 172Z" fill="#93B297"/>';
+    s += '<path d="M100 172 Q100 112 114 76 Q124 54 146 60" stroke="#7E9E82" stroke-width="2.8" fill="none" stroke-linecap="round"/>';
+    [[113, 80, 1.25], [118, 67, 1.35], [126, 59, 1.4], [136, 56, 1.45], [146, 60, 1.35]].forEach(([x, y, k]) => {
+      s += `<path d="M${x} ${y - 2} Q${x + 2} ${y + 3} ${x} ${y + 6}" stroke="#7E9E82" stroke-width="1.4" fill="none"/>`;
+      const bx = x, by = y + 6;
+      s += `<path d="M${bx - 6 * k} ${by + 2 * k} Q${bx - 7 * k} ${by + 9 * k} ${bx - 8 * k} ${by + 11 * k} Q${bx - 5 * k} ${by + 9 * k} ${bx - 3 * k} ${by + 11 * k} Q${bx} ${by + 9 * k} ${bx + 3 * k} ${by + 11 * k} Q${bx + 5 * k} ${by + 9 * k} ${bx + 8 * k} ${by + 11 * k} Q${bx + 7 * k} ${by + 9 * k} ${bx + 6 * k} ${by + 2 * k} Q${bx} ${by - 3 * k} ${bx - 6 * k} ${by + 2 * k}Z" fill="${p.color}" stroke="#D5DECF" stroke-width="1"/>`;
+    });
+    return s;
+  }
   if (p.type === 'ume') {
     let s = '<path d="M100 172 Q95 150 102 132 Q109 116 93 101 Q80 89 86 64 M102 132 Q118 120 127 101 Q133 86 125 70 M93 101 Q77 99 64 86" stroke="#6E5049" stroke-width="5" fill="none" stroke-linecap="round"/>';
     [[86, 62], [90, 82], [78, 96], [63, 84], [125, 68], [131, 90], [119, 114], [106, 126], [97, 108], [113, 101]].forEach(([x, y], i) => {
@@ -1023,7 +1122,7 @@ function gardenHTML() {
       <div class="plant">${plantAt(p, g.water)}</div>
       <div class="pname">${esc(p.name)}<small>${STAGES[stage]}</small></div>
       <div class="drops">${Array.from({ length: NEED }, (_, i) => `<span class="${i < g.water ? 'on' : ''}">${DROP}</span>`).join('')}</div>
-      <p class="p-hint">${bloomed ? 'きれいに咲きました！ つぎの運動で、新しいたねから芽が出ます' : `運動するとお水をあげられます。あと<b>${NEED - g.water}回</b>で咲きます`}</p>
+      <p class="p-hint">${bloomed ? `きれいに${esc(bloomWord(p))}！ つぎの運動で、新しいたねから芽が出ます` : `運動するとお水をあげられます。あと<b>${NEED - g.water}回</b>で咲きます`}</p>
       ${g.bank ? `<p class="p-bonus">💧 お水が<b>${g.bank}回分</b>たまっています。つぎの運動で使います</p>` : ''}
     </section>
     <section class="stats">
