@@ -4,7 +4,7 @@
    ・お庭：運動を終えるたびにお水をあげて植物が育つ（枯れない）。やった日はカレンダーにお花のスタンプ
    データはこのiPhoneの中（localStorage）だけに保存する。外へは送らない */
 
-const VERSION = '1.7.0';
+const VERSION = '1.8.0';
 const KEY = 'kintore-garden-v1';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -62,7 +62,7 @@ const PLANTS = [
   { id: 'hasu', name: 'ハス', type: 'hasu', color: '#EE9DB4', word: '清らかな心', kokka: true, kuni: [['🇮🇳', 'インド'], ['🇻🇳', 'ベトナム']] },
   { id: 'goldenshower', name: 'ゴールデンシャワー', type: 'raceme', color: '#F3CF45', bud: '#C9D88F', word: '繁栄', kokka: true, kuni: [['🇹🇭', 'タイ']] },
   { id: 'hibiscus', name: 'ハイビスカス', type: 'hibiscus', color: '#E04B5A', word: '勇敢・新しい恋', kokka: true, kuni: [['🇲🇾', 'マレーシア']] },
-  { id: 'matsurika', name: 'マツリカ', type: 'jasmine', color: '#FFFDF6', bud: '#EFEADB', word: '愛らしさ', kokka: true, kuni: [['🇵🇭', 'フィリピン'], ['🇮🇩', 'インドネシア']] },
+  { id: 'matsurika', name: 'マツリカ', type: 'jasmine', color: '#FFFDF6', bud: '#EFEADB', word: '愛らしさ', kokka: true, kuni: [['🇵🇭', 'フィリピン'], ['🇮🇩', 'インドネシア'], ['🇹🇳', 'チュニジア']] },
   { id: 'rafflesia', name: 'ラフレシア', type: 'rafflesia', color: '#B5473A', bud: '#8E3B32', word: '夢うつつ', kokka: true, kuni: [['🇮🇩', 'インドネシア']] },
   { id: 'vanda', name: 'バンダ・ミス・ジョアキム', type: 'vanda', color: '#E2B6DE', bud: '#D7A3D2', word: '優雅', kokka: true, kuni: [['🇸🇬', 'シンガポール']] },
   { id: 'bluelily', name: '青いスイレン', type: 'suiren', color: '#6E8FD6', word: '清純な心', kokka: true, kuni: [['🇱🇰', 'スリランカ']] },
@@ -76,6 +76,22 @@ const PLANTS = [
   { id: 'yuri', name: 'ユリ', type: 'yuri', color: '#FFFDF8', bud: '#EEF0DA', word: '純粋・威厳', kokka: true, kuni: [['🇮🇹', 'イタリア']] },
   { id: 'edelweiss', name: 'エーデルワイス', type: 'edelweiss', color: '#F4F1E8', bud: '#DCE2D2', word: '大切な思い出', kokka: true, kuni: [['🇨🇭', 'スイス']] },
   { id: 'suzuran', name: 'スズラン', type: 'suzuran', color: '#FFFFFF', bud: '#E9EFE0', word: '再び幸せが訪れる', kokka: true, kuni: [['🇫🇮', 'フィンランド']] },
+  // 第3弾：北米・中南米
+  { id: 'kaede', name: 'カエデ', type: 'kaede', color: '#D9503F', bud: '#9DBA7A', word: '美しい変化', kokka: true, kuni: [['🇨🇦', 'カナダ']], verb: '赤く色づきました' },
+  { id: 'dahlia', name: 'ダリア', type: 'dahlia', color: '#E0607E', word: '華麗', kokka: true, kuni: [['🇲🇽', 'メキシコ']] },
+  { id: 'ceibo', name: 'アメリカデイコ', type: 'ceibo', color: '#D8344A', word: '活力', kokka: true, kuni: [['🇦🇷', 'アルゼンチン']] },
+  { id: 'cattleya', name: 'カトレア', type: 'cattleya', color: '#D7A0D9', word: '優美な貴婦人', kokka: true, kuni: [['🇨🇴', 'コロンビア']] },
+  { id: 'copihue', name: 'ツバキカズラ', type: 'copihue', color: '#D2384E', word: '情熱', kokka: true, kuni: [['🇨🇱', 'チリ']] },
+  { id: 'ginger', name: 'ハナシュクシャ', type: 'ginger', color: '#FFFDF6', bud: '#B9CF9E', word: '豊かな心', kokka: true, kuni: [['🇨🇺', 'キューバ']] },
+  { id: 'cantuta', name: 'カントゥータ', type: 'cantuta', color: '#E2484F', word: '神聖', kokka: true, kuni: [['🇵🇪', 'ペルー']] },
+  { id: 'lignum', name: 'ユソウボク', type: 'lignum', color: '#7C95DE', word: '生命力', kokka: true, kuni: [['🇯🇲', 'ジャマイカ']] },
+  // 第4弾：アフリカ・中東・オセアニア
+  { id: 'protea', name: 'キングプロテア', type: 'protea', color: '#E79AAB', word: '自由自在', kokka: true, kuni: [['🇿🇦', '南アフリカ']] },
+  { id: 'suiren', name: 'スイレン', type: 'suiren', color: '#FBF7F2', petal2: '#F0E6E9', petal3: '#E9D3DA', bud: '#E3C3CE', stroke: '#D9C9CE', word: '信頼', kokka: true, kuni: [['🇪🇬', 'エジプト']] },
+  { id: 'arfaj', name: 'アルファジ', type: 'arfaj', color: '#F2CC3F', word: '忍耐', kokka: true, kuni: [['🇰🇼', 'クウェート']] },
+  { id: 'wattle', name: 'ゴールデンワトル', type: 'wattle', color: '#F5C933', word: '友情', kokka: true, kuni: [['🇦🇺', 'オーストラリア']] },
+  { id: 'silverfern', name: 'ギンシダ', type: 'fern', color: '#6E9A6E', bud: '#9DBA7A', word: '誠実', kokka: true, kuni: [['🇳🇿', 'ニュージーランド']], verb: '葉を広げました' },
+  { id: 'tagimoucia', name: 'タギモウシア', type: 'tagimoucia', color: '#D2384E', word: '一途な心', kokka: true, kuni: [['🇫🇯', 'フィジー']] },
 ];
 const OLD_PLANTS = 9; // v1.3 までの花の数
 const OLD_NEED = [4, 5, 6, 7, 8, 9, 10, 12, 14]; // v1.3 までの咲くまでの回数（育てている途中の花を移すときに使う）
@@ -579,7 +595,31 @@ function bloomHead(p, cx, cy) {
     s += `<path d="M${cx} ${cy} m-4 0 a4 4 0 1 1 8 0 a8 8 0 1 1 -16 0 a12 12 0 1 1 24 0 a16 16 0 1 1 -32 0" stroke="#A93D55" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
     return s;
   }
-  /* 世界の国花（v1.6 アジア・v1.7 ヨーロッパ） */
+  /* 世界の国花（v1.6 アジア・v1.7 ヨーロッパ・v1.8 そのほか） */
+  if (p.type === 'dahlia') {
+    let s = '';
+    [[32, 14, '#C9446A', 0], [25, 12, p.color, 15], [18, 10, '#EC8BA2', 0], [11, 8, '#F4B3C2', 22]].forEach(([len, n, c, off]) => {
+      for (let i = 0; i < n; i++) s += petal(cx, cy, len, len * 0.3, i * 360 / n + off, c);
+    });
+    return `${s}<circle cx="${cx}" cy="${cy}" r="4" fill="#F3C64F"/>`;
+  }
+  if (p.type === 'cattleya') {
+    const e = (dx, dy, rx, ry, rot, c) => `<ellipse cx="${cx + dx}" cy="${cy + dy}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${cx + dx} ${cy + dy})" fill="${c}" stroke="#C688C8" stroke-width=".8"/>`;
+    let s = e(0, -18, 6, 16, 0, p.color) + e(-17, 8, 6, 15, 60, p.color) + e(17, 8, 6, 15, -60, p.color);
+    s += e(-15, -8, 13, 15, -30, '#E2B6E3') + e(15, -8, 13, 15, 30, '#E2B6E3');
+    s += `<path d="M${cx - 13} ${cy + 2} Q${cx - 16} ${cy + 26} ${cx} ${cy + 30} Q${cx + 16} ${cy + 26} ${cx + 13} ${cy + 2} Q${cx} ${cy - 6} ${cx - 13} ${cy + 2}Z" fill="#A8336F"/>`;
+    return `${s}<path d="M${cx - 5} ${cy + 8} Q${cx} ${cy + 22} ${cx + 5} ${cy + 8}" fill="#F3C64F"/><ellipse cx="${cx}" cy="${cy + 2}" rx="4" ry="6" fill="#F6E7F2"/>`;
+  }
+  if (p.type === 'protea') {
+    let s = '';
+    for (let i = -6; i <= 6; i++) s += petal(cx, cy + 22, 48 - Math.abs(i) * 1.6, 9, i * 13, i % 2 ? '#D9798F' : p.color);
+    s += `<ellipse cx="${cx}" cy="${cy - 2}" rx="17" ry="15" fill="#F2DDE2"/>`;
+    for (let i = 0; i < 26; i++) {
+      const a = i * 137.5 * Math.PI / 180, r = Math.sqrt(i) * 2.9;
+      s += `<circle cx="${(cx + Math.cos(a) * r).toFixed(1)}" cy="${(cy - 2 + Math.sin(a) * r * 0.85).toFixed(1)}" r="1.7" fill="${i % 3 ? '#E9C3CC' : '#D79AA9'}"/>`;
+    }
+    return s;
+  }
   if (p.type === 'azami') {
     let s = '';
     for (let i = -7; i <= 7; i++) s += petal(cx, cy + 2, 30 - Math.abs(i) * 0.8, 3, i * 8.5, i % 2 ? p.color : '#9B5FB0');
@@ -810,7 +850,102 @@ function plantBody(p, stage) {
     });
     return s;
   }
-  /* 世界の国花（v1.6 アジア・v1.7 ヨーロッパ） */
+  /* 世界の国花（v1.6 アジア・v1.7 ヨーロッパ・v1.8 そのほか） */
+  if (p.type === 'kaede') {
+    const ML = 'M0 0 L-4 -10 L-15 -8 L-11 -16 L-20 -25 L-9 -25 L-6 -35 L0 -27 L6 -35 L9 -25 L20 -25 L11 -16 L15 -8 L4 -10Z';
+    let s = '<path d="M99 172 Q96 140 100 112 M100 112 Q84 98 70 90 M100 112 Q116 98 130 90 M100 112 Q101 92 100 74" stroke="#8C6B5D" stroke-width="5" fill="none" stroke-linecap="round"/>';
+    [[100, 74, 0, 1.2], [70, 90, -30, 1], [130, 90, 30, 1], [84, 70, -14, 0.9], [117, 68, 14, 0.9], [62, 112, -50, 0.85], [138, 110, 50, 0.85], [100, 98, 0, 0.8]].forEach(([x, y, r, k], i) => {
+      s += `<g transform="translate(${x} ${y + 12 * k}) rotate(${r}) scale(${k})"><path d="${ML}" fill="${['#D9503F', '#E5763A', '#C93F3A', '#EE9A3E'][i % 4]}"/><path d="M0 0 L0 -26 M0 -10 L-12 -20 M0 -10 L12 -20" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/></g>`;
+    });
+    return s;
+  }
+  if (p.type === 'ceibo') {
+    let s = '<path d="M99 172 Q96 140 100 110 M100 110 Q86 96 72 92 M100 110 Q116 96 130 92 M100 110 Q101 92 100 70" stroke="#8C6B5D" stroke-width="5" fill="none" stroke-linecap="round"/>';
+    s += leaf(86, 100, -160, 0.9, false, '#7E9E82') + leaf(116, 100, -20, 0.9, false, '#87A68B') + leaf(100, 90, -70, 0.8, false, '#93B297');
+    [[100, 66, 0], [72, 88, -40], [130, 88, 40], [86, 74, -20], [116, 74, 20]].forEach(([x, y, r]) => {
+      s += `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 4 C-11 -2 -10 -22 0 -26 C10 -22 11 -2 0 4Z" fill="${p.color}"/><path d="M-3 -4 C-9 -10 -7 -18 -2 -20" stroke="#F06A78" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M0 4 L-6 10 M0 4 L6 10" stroke="${p.color}" stroke-width="3" stroke-linecap="round"/></g>`;
+    });
+    return s;
+  }
+  if (p.type === 'copihue') {
+    let s = '<path d="M100 172 Q80 140 100 110 Q122 82 96 56 Q86 46 104 40" stroke="#6F9274" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    [[90, 150, -150], [96, 122, -30], [112, 96, -160], [104, 70, -30], [90, 58, -150]].forEach(([x, y, r], i) => { s += leaf(x, y, r, 1.05, false, i % 2 ? '#5F8465' : '#6F9274'); });
+    const bell = (x, y, k, rot) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})"><path d="M-4 0 C-5 12 -9 24 -14 33 Q-7 30 -4 35 Q0 31 4 35 Q7 30 14 33 C9 24 5 12 4 0 Q0 -3 -4 0Z" fill="${p.color}"/><path d="M-2 6 L-6 30 M2 6 L6 30" stroke="#F07A88" stroke-width="1.4" opacity=".7"/><circle cx="-6" cy="22" r="1" fill="#fff" opacity=".6"/><circle cx="5" cy="16" r="1" fill="#fff" opacity=".6"/></g>`;
+    s += `<path d="M110 106 Q128 104 132 112 M98 52 Q74 48 70 58 M100 112 Q114 118 118 128" stroke="#6F9274" stroke-width="2" fill="none"/>`;
+    return s + bell(132, 112, 1.05, -6) + bell(70, 58, 1.15, 8) + bell(118, 128, 0.85, -14);
+  }
+  if (p.type === 'ginger') {
+    let s = '';
+    [[-24, 58], [-10, 40], [12, 44], [26, 62]].forEach(([dx, top], i) => {
+      s += `<path d="M${100 + dx * 0.2} 171 Q${100 + dx * 0.5} 120 ${100 + dx} ${top + 30}" stroke="#7E9E82" stroke-width="2.5" fill="none"/>`;
+      s += petal(100 + dx, top + 52, 52, 7, dx * 0.8, i % 2 ? '#6F9274' : '#87A68B');
+    });
+    s += stemPath(100, 172, 100, 78, 4);
+    s += '<ellipse cx="100" cy="84" rx="12" ry="16" fill="#8DB07A"/>';
+    [[100, 64, 0, 1.1], [80, 76, -30, 1], [120, 74, 30, 1]].forEach(([x, y, r, k]) => {
+      s += `<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})">${['-60', '0', '60'].map((a) => `<ellipse cx="0" cy="-10" rx="8" ry="11" transform="rotate(${a})" fill="${p.color}" stroke="#E2DCCB" stroke-width=".9"/>`).join('')}<ellipse cx="0" cy="-13" rx="10" ry="9" fill="${p.color}" stroke="#E2DCCB" stroke-width=".9"/><path d="M0 -4 L0 -18" stroke="#F1DD9A" stroke-width="1.8" stroke-linecap="round"/></g>`;
+    });
+    return s;
+  }
+  if (p.type === 'cantuta') {
+    let s = '<path d="M100 172 Q98 140 101 100 M100 140 Q84 120 72 96 M100 128 Q118 110 130 92" stroke="#8C6B5D" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+    s += leaf(100, 156, -150, 0.8, false, '#7E9E82') + leaf(100, 150, -30, 0.8, false, '#87A68B') + leaf(86, 120, -140, 0.7, false, '#93B297') + leaf(116, 112, -40, 0.7, false, '#7E9E82');
+    const tube = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-3 0 L-5 26 L5 26 L3 0Z" fill="#F2B23A"/><path d="M-5 26 Q-12 28 -14 36 Q-7 33 -4 38 Q0 33 4 38 Q7 33 14 36 Q12 28 5 26Z" fill="${p.color}"/><path d="M-4 8 L-4.5 22" stroke="#E05A3A" stroke-width="1.6" opacity=".7"/></g>`;
+    return s + tube(101, 72, 1.1) + tube(72, 70, 1) + tube(130, 66, 1) + tube(88, 86, 0.8) + tube(116, 82, 0.8);
+  }
+  if (p.type === 'lignum') {
+    let s = '<path d="M98 172 Q94 140 100 116" stroke="#8C6B5D" stroke-width="8" fill="none" stroke-linecap="round"/>';
+    [[78, 86, 22], [100, 72, 26], [122, 86, 22], [90, 102, 18], [112, 102, 18]].forEach(([x, y, r], i) => { s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${i % 2 ? '#7E9E82' : '#6F9274'}"/>`; });
+    [[76, 80], [96, 62], [116, 70], [130, 90], [86, 98], [108, 88], [100, 80], [82, 66], [118, 104], [66, 94], [104, 104]].forEach(([x, y], i) => { s += miniFlower(x, y, 4.6, i % 3 ? p.color : '#A9B9EC', '#F3D35A'); });
+    return s;
+  }
+  if (p.type === 'arfaj') {
+    let s = '';
+    [[100, 60], [78, 82], [122, 80], [66, 108], [134, 106], [88, 104], [112, 104]].forEach(([x, y]) => {
+      s += `<path d="M100 170 Q${(100 + x) / 2} ${(170 + y) / 2 + 8} ${x} ${y}" stroke="#9A8A6A" stroke-width="2" fill="none"/>`;
+    });
+    for (let i = 0; i < 40; i++) {
+      const a = i * 137.5 * Math.PI / 180, r = 6 + (i % 10) * 4.2;
+      const x = 100 + Math.cos(a) * r * 1.05, y = 112 - Math.abs(Math.sin(a)) * r * 1.1 + 12;
+      s += `<path d="M${x.toFixed(1)} ${y.toFixed(1)} l2 -4" stroke="#A3B48A" stroke-width="1.6" stroke-linecap="round"/>`;
+    }
+    [[100, 58], [78, 80], [122, 78], [66, 106], [134, 104], [88, 102], [112, 102], [94, 76], [108, 72], [72, 94], [128, 92]].forEach(([x, y]) => { s += miniFlower(x, y, 4.4, p.color, '#D99A2B'); });
+    return s;
+  }
+  if (p.type === 'wattle') {
+    let s = '<path d="M99 172 Q96 140 100 114 M100 114 Q84 100 66 94 M100 114 Q116 100 134 94 M100 114 Q101 94 100 70" stroke="#8C6B5D" stroke-width="5" fill="none" stroke-linecap="round"/>';
+    [[80, 100, -160], [120, 100, -20], [100, 86, -110], [100, 80, -70]].forEach(([x, y, r]) => { s += petal(x, y, 30, 5, r + 90, '#8FA67E'); });
+    [[100, 64], [90, 72], [110, 72], [100, 80], [66, 90], [76, 96], [70, 104], [134, 90], [124, 96], [130, 104], [86, 104], [114, 104], [82, 86], [118, 86]].forEach(([x, y], i) => {
+      s += `<circle cx="${x}" cy="${y}" r="6.2" fill="${i % 3 ? p.color : '#F8DC6A'}"/><circle cx="${x - 1.8}" cy="${y - 1.8}" r="2" fill="#FFF1B0" opacity=".7"/>`;
+    });
+    return s;
+  }
+  if (p.type === 'fern') {
+    let s = '';
+    const frond = (bx, by, len, rot, flip) => {
+      let t = `<g transform="translate(${bx} ${by}) rotate(${rot})"><path d="M0 0 Q${flip ? -10 : 10} ${-len * 0.5} 0 ${-len}" stroke="#5F8465" stroke-width="2.4" fill="none"/>`;
+      for (let j = 1; j < 11; j++) {
+        const y = -len * j / 11, w = (11 - j) * 1.9 + 4, x = (flip ? -10 : 10) * Math.sin(Math.PI * j / 11) * 0.5;
+        t += `<path d="M${x.toFixed(1)} ${y.toFixed(1)} q${-w} ${-3} ${-w - 2} ${-7} M${x.toFixed(1)} ${y.toFixed(1)} q${w} ${-3} ${w + 2} ${-7}" stroke="${j % 2 ? p.color : '#7FA87A'}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+      }
+      return `${t}</g>`;
+    };
+    s += frond(100, 170, 120, -32, false) + frond(100, 170, 128, 30, true) + frond(100, 170, 136, -6, false);
+    s += '<path d="M120 112 q6 -10 0 -16 q-6 4 -2 10" stroke="#C9D6C4" stroke-width="2" fill="none"/>';
+    return s;
+  }
+  if (p.type === 'tagimoucia') {
+    let s = '<path d="M100 172 Q80 140 96 104 Q110 76 92 56 Q82 46 98 38" stroke="#6F9274" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    [[88, 150, -150], [94, 120, -30], [104, 92, -150], [100, 68, -30]].forEach(([x, y, r], i) => { s += leaf(x, y, r, 1.15, false, i % 2 ? '#5F8465' : '#6F9274'); });
+    const cluster = (x, y) => {
+      let t = `<path d="M${x} ${y} L${x} ${y + 30}" stroke="#A8434F" stroke-width="1.4"/>`;
+      [[0, 8], [-6, 14], [6, 16], [-4, 24], [5, 26], [0, 33]].forEach(([dx, dy]) => {
+        t += `<path d="M${x + dx - 4} ${y + dy} Q${x + dx} ${y + dy - 6} ${x + dx + 4} ${y + dy} L${x + dx + 3} ${y + dy + 6} L${x + dx - 3} ${y + dy + 6}Z" fill="${p.color}"/><path d="M${x + dx - 3} ${y + dy + 6} Q${x + dx} ${y + dy + 11} ${x + dx + 3} ${y + dy + 6}Z" fill="#FFFDF8"/>`;
+      });
+      return t;
+    };
+    return s + `<path d="M96 104 Q118 98 124 106 M92 58 Q72 56 68 64 M90 128 Q106 124 112 130" stroke="#6F9274" stroke-width="2" fill="none"/>` + cluster(124, 106) + cluster(68, 64) + cluster(112, 130);
+  }
   if (p.type === 'shamrock') {
     const HEART = 'M0 0 C-5 -5 -15 -6 -13 -15 C-11 -22 -2 -20 0 -13 C2 -20 11 -22 13 -15 C15 -6 5 -5 0 0Z';
     let s = '';
@@ -893,10 +1028,11 @@ function plantBody(p, stage) {
     return s;
   }
   if (p.type === 'suiren') {
+    const line = (t) => (p.stroke ? t.replace('/>', ` stroke="${p.stroke}" stroke-width=".9"/>`) : t);
     let s = '<ellipse cx="100" cy="168" rx="42" ry="7" fill="#BFD8E2" opacity=".85"/><ellipse cx="78" cy="165" rx="19" ry="5.5" fill="#7FA36A"/><path d="M78 165 L89 162" stroke="#BFD8E2" stroke-width="2.2"/><ellipse cx="125" cy="167" rx="16" ry="5" fill="#93B297"/><path d="M125 167 L116 164" stroke="#BFD8E2" stroke-width="2"/>';
-    [-78, -54, -30, 30, 54, 78].forEach((r) => { s += petal(100, 152, 48, 10, r, '#A3B9E8'); });
-    [-66, -42, -18, 0, 18, 42, 66].forEach((r) => { s += petal(100, 152, 45, 9.5, r, p.color); });
-    [-30, -10, 10, 30].forEach((r) => { s += petal(100, 152, 32, 7.5, r, '#8FA8E0'); });
+    [-78, -54, -30, 30, 54, 78].forEach((r) => { s += line(petal(100, 152, 48, 10, r, p.petal2 || '#A3B9E8')); });
+    [-66, -42, -18, 0, 18, 42, 66].forEach((r) => { s += line(petal(100, 152, 45, 9.5, r, p.color)); });
+    [-30, -10, 10, 30].forEach((r) => { s += line(petal(100, 152, 32, 7.5, r, p.petal3 || '#8FA8E0')); });
     return `${s}<ellipse cx="100" cy="147" rx="11" ry="5" fill="#F3C64F"/><ellipse cx="100" cy="145" rx="6" ry="2.2" fill="#FBE08A"/>`;
   }
   return stemPath(100, 172, 100, 84) + leaf(101, 142, -18, 1.2) + leaf(101, 120, -18, 1.15, true, '#87A68B') + `<g class="head">${bloomHead(p, 100, 66)}</g>`;
